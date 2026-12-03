@@ -171,14 +171,15 @@
         window.addEventListener("resize", update);
 
 	let inText = window.location.search;
-	if (inText.length > 0) {
-		inText = questionMark.substring(1);
+	if (inText.length > 1) {
+		inText = inText.substring(1);
 		try {
-			inText = decodeURIComponent(strText);
+			inText = decodeURIComponent(inText);
 		}
 		catch {}
+	} else {
+		inText = localStorage.getItem(STORAGE_KEY);
 	}
-	if (inText.length == 0) inText = localStorage.getItem(STORAGE_KEY);
 
         if (inText.length > 0) {
 		textarea.value = inText;
