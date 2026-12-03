@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C&oacute;digo de barras</title>
+
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.0/dist/barcodes/JsBarcode.code128.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        #top {
+            height: 50%;
+            min-height: 0;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 10px;
+            border-bottom: 1px solid #aaa;
+        }
+
+        #textinput {
+            width: 100%;
+            height: 100%;
+
+            resize: none;
+            border: 0;
+            outline: 0;
+
+            padding: 0;
+
+            background: transparent;
+
+            font-family: monospace;
+            font-weight: bold;
+            text-align: center;
+
+            overflow: hidden;
+
+            // initial value
+            font-size: 20px;
+        }
+
+	#bottom {
+		height: 50%;
+		min-height: 0;
+
+		display: flex;
+		align-items: center;
+		justify-content: center;
+
+		padding: 5px;
+		overflow: hidden;
+	}
+
+	#barcode {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	
+    </style>
+</head>
+
+<body>
+
+    <div id="top">
+        <textarea
+            id="textinput"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            placeholder="(...)"
+            autofocus
+        ></textarea>
+    </div>
+
+    <div id="bottom">
+        <svg id="barcode"></svg>
+    </div>
+
+
+    <script>
+        const textarea = document.getElementById("textinput");
+        const barcode = document.getElementById("barcode");
+
+        const STORAGE_KEY = "code128-last-text";
+
+        function update() {
+
+    
+            const inText = textarea.value;
+            
+            localStorage.setItem(STORAGE_KEY, inText);
+
+
+            if (!inText) {
+                textarea.style.fontSize = "20px";
+                return;
+            }
+
+            let size = Math.min(
+                textarea.clientHeight,
+                textarea.clientWidth / Math.max(inText.length, 1)
+            );
+            
+            size = Math.max(12, Math.min(size * 1.8, 200));
+
+            textarea.style.fontSize = size + "px";
+
+            while (
+                size > 12 &&
+                (
+                    textarea.scrollHeight > textarea.clientHeight ||
+                    textarea.scrollWidth > textarea.clientWidth
+                )
+            ) {
+                size -= 1;
+                textarea.style.fontSize = size + "px";
+            }
+
+            // Redraw barcode
+            barcode.innerHTML = "";
+            if (!inText) return;
+
+            try {
+                JsBarcode(barcode, inText, {
+                    format: "CODE128",
+                    displayValue: false,
+                    text: inText,
+                    fontSize: 24,
+                    font: "monospace",
+                    fontOptions: "bold",
+                    width: 2,
+                    height: 120,
+                    margin: 10,
+                    marginTop: 10,
+                    marginBottom: 10,
+                    marginLeft: 10,
+                    marginRight: 10
+                });
+            }
+            catch (error) {
+                console.warn("JsBarCode", error);
+            }
+            barcode.setAttribute("preserveAspectRatio", "none");
+            barcode.style.width = "100%";
+            barcode.style.height = "100%";
+            
+        }
+
+        textarea.addEventListener("input", update);
+        window.addEventListener("resize", update);
+
+	let inText = window.location.search;
+	if (inText.length > 0) {
+		inText = questionMark.substring(1);
+		try {
+			inText = decodeURIComponent(strText);
+		}
+		catch {}
+	}
+	if (inText.length == 0) inText = localStorage.getItem(STORAGE_KEY);
+
+        if (inText.length > 0) {
+		textarea.value = inText;
+		textarea.focus();
+		textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+		update();
+	}
+        
+
+    </script>
+
+</body>
+</html>
